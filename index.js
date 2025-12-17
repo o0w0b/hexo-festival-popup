@@ -3,37 +3,53 @@
 const { join } = require('path');
 const { createReadStream } = require('fs');
 
+// -----------------------------
+// 静态文件列表
+// -----------------------------
 const FILES = [
-  { disk: join(__dirname, 'source/js/lunar.js'), url: 'js/lunar.js' },
-  { disk: join(__dirname, 'source/js/festival.js'), url: 'js/festival.js' },
-  { disk: join(__dirname, 'source/css/festival.css'), url: 'css/festival.css' }
+  { disk: join(__dirname, 'source/js/lunar.js'), url: '/js/lunar.js' },
+  { disk: join(__dirname, 'source/js/festival.js'), url: '/js/festival.js' },
+  { disk: join(__dirname, 'source/css/festival.css'), url: '/css/festival.css' },
 ];
 
+// -----------------------------
+// 注册静态资源生成器
+// -----------------------------
 hexo.extend.generator.register('festival_assets', () =>
-  FILES.map(f => ({
-    path: f.url,
-    data: () => createReadStream(f.disk)
+  FILES.map(file => ({
+    path: file.url,
+    data: () => createReadStream(file.disk),
   }))
 );
 
-hexo.extend.filter.register('after_render:html', html => {
-  if (!hexo.config.festival || !hexo.config.festival.enable) return html;
+// -----------------------------
+// 获取 hexo css/js helper
+// -----------------------------
+const css = hexo.extend.helper.get('css').bind(hexo);
+const js = hexo.extend.helper.get('js').bind(hexo);
 
-  const festival_config = JSON.stringify(hexo.config.festival || {});
-  const SWEETALERT2_JS = 'https://cdn.jsdelivr.net/npm/sweetalert2@11.26.10';
-  const root = hexo.config.root;
-  // 弹窗样式
-  const festival_css = `<link rel="stylesheet" href="${root}css/festival.css">`;
-  // 插件配置
-  const plugin_config = `<script>window.hexo_festival_config=${festival_config};</script>`;
-  // SweetAlert2
-  const sweetalert2_js = `<script src="${SWEETALERT2_JS}"></script>`
-  // 农历支持
-  const lunar_js = `<script src="${root}js/lunar.js"></script>`;
-  // 节日弹窗
-  const festival_js = `<script src="${root}js/festival.js"></script>`;
+// -----------------------------
+// 注入 弹窗样式 CSS 到 head_end
+// -----------------------------
+hexo.extend.injector.register('head_end', () => {
+  const festivalConfig = hexo.config.festival;
+  if (!festivalConfig || !festivalConfig.enable) return '';
 
-  return html
-    .replace('</head>', `${festival_css}\n</head>`)
-    .replace('</body>', `${plugin_config}\n${sweetalert2_js}\n${lunar_js}\n${festival_js}\n</body>`);
+  const festival_css = '/css/festival.css';
+  return css(festival_css);
+});
+
+// -----------------------------
+// 注入 插件配置, SweetAlert2 CDN, 农历支持 JS, 节日弹窗 JS 到 body_end
+// -----------------------------
+hexo.extend.injector.register('body_end', () => {
+  const festivalConfig = hexo.config.festival;
+  if (!festivalConfig || !festivalConfig.enable) return '';
+
+  const festivalConfigJSON = JSON.stringify(festivalConfig);
+  const SWEETALERT2_CDN = 'https://cdn.jsdelivr.net/npm/sweetalert2@11.26.10/dist/sweetalert2.all.min.js';
+  const lunar_js = '/js/lunar.js';
+  const festival_js = '/js/festival.js';
+
+  return `<script>window.hexo_festival_config=${festivalConfigJSON};</script>\n${js(SWEETALERT2_CDN, lunar_js, festival_js)}`;
 });

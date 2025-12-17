@@ -1,6 +1,6 @@
 {
     "name": "hexo-festival-popup",
-    "version": "1.0.4",
+    "version": "1.0.5",
     "description": "Hexo 插件：节日 / 公祭日 / 生日弹窗，支持公历 & 农历，浅色 / 深色模式",
     "main": "index.js",
     "author": "o0w0b",
