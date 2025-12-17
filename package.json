@@ -1,0 +1,18 @@
+{
+    "name": "hexo-festival-popup",
+    "version": "1.0.4",
+    "description": "Hexo 插件：节日 / 公祭日 / 生日弹窗，支持公历 & 农历，浅色 / 深色模式",
+    "main": "index.js",
+    "author": "o0w0b",
+    "license": "MIT",
+    "keywords": [
+        "hexo",
+        "hexo-plugin",
+        "festival",
+        "birthday",
+        "lunar",
+        "popup",
+        "sweetalert2"
+    ],
+    "homepage": "https://github.com/o0w0b/hexo-festival-popup#readme"
+}
